@@ -25,7 +25,7 @@ The Relational Programming Lab (RePL) at UCLA studies fundamental
 --------- ---------------------------------------------------------------------
 Faculty   [Remy Wang][rw]
 PhD       [Zheng Luo][zl], [Sai Achalla][sa], [Zeyuan Hu][zh], [Paul Talma][pt]
-UG        [Ethan Lim][el]
+UG        [Katherine Avanesov][ka]
 --------- ---------------------------------------------------------------------
 
 [rw]: https://remy.wang
@@ -39,6 +39,7 @@ UG        [Ethan Lim][el]
 [vl]: https://github.com/vinlin24
 [jy]: https://www.linkedin.com/in/jiahe-yan
 [pz]: https://www.linkedin.com/in/paulzyzhang
+[ka]: https://kattx711.github.io
 
 ### Software
 
