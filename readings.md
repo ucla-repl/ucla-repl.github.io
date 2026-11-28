@@ -11,9 +11,37 @@
 
 ## System Architecture
 
+[Everything You Always Wanted to Know about Compiled and Vectorized Queries but Were Afraid to Ask](https://doi.org/10.14778/3275366.3275370)\
+
+When designing a new DB, one important decision to make is whether to implement a *compiled* query engine
+ or a *vectorized* one.[^1]
+Two of the best systems out there exemplify both architectures:
+ DuckDB is vectorized, while Umbra is compiled.
+The paper explains the pros and cons of each option very clearly,
+ but some background knowledge is needed to understand why they are needed in the first place.
+One can get that through a simple thought excercise: the most naive way to implement
+ a query engine is to implement relational algebra operators *literally*,
+ i.e., each operator consumes and produces relations.
+That of course can be expensive, as intermediate relations are usually too large
+ to fit in the CPU cache, so they'd be written to memory, only to be consumed
+ by the next operator.
+So an improvement over that is the *iterator model*: each operator implements a `next()`
+ method which returns a new row every time it's called,
+ and the operator itself calls `next()` on its children to get the next input row.
+This way, query execution proceeds in a streaming fashion without materializing intermediates.
+However, because the query is received at run time, an operator can't know what children it has
+ statically at compile time, so all these `next()` calls are dynamic dispatches which add significant
+ overhead.
+Query compilation therefore eliminates this overhead by just-in-time compiling the query to turn
+ the dynamic dispatches static;
+ vectorization amortizes the dispatch overhead, by implementing `next_batch()` instead so
+ each operator processes a batch of values per call.
+
+[^1]: There are systems that incorporate both compilation and vectorization, but the core of such a system usually still follows one paradigm.
+
+
 [Umbra: A Disk-Based System with In-Memory Performance](https://vldb.org/cidrdb/2020/umbra-a-disk-based-system-with-in-memory-performance.html)\
 [MonetDB/X100: Hyper-Pipelining Query Execution](https://www.cidrdb.org/cidr2005/papers/P19.pdf)\
-[Everything You Always Wanted to Know about Compiled and Vectorized Queries but Were Afraid to Ask](https://doi.org/10.14778/3275366.3275370)\
 [Data Page Layouts for Relational Databases on Deep Memory Hierarchies](https://dl.acm.org/doi/10.1007/s00778-002-0074-9)\
 
 ## Query Compilation

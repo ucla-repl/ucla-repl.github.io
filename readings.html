@@ -194,14 +194,41 @@ Oriented Query Language: IUGQL</a><br />
 Binary Relations</a><br />
 </p>
 <h2 id="system-architecture">System Architecture</h2>
+<p><a href="https://doi.org/10.14778/3275366.3275370">Everything You
+Always Wanted to Know about Compiled and Vectorized Queries but Were
+Afraid to Ask</a><br />
+</p>
+<p>When designing a new DB, one important decision to make is whether to
+implement a <em>compiled</em> query engine or a <em>vectorized</em>
+one.<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> Two of the best systems out there
+exemplify both architectures: DuckDB is vectorized, while Umbra is
+compiled. The paper explains the pros and cons of each option very
+clearly, but some background knowledge is needed to understand why they
+are needed in the first place. One can get that through a simple thought
+excercise: the most naive way to implement a query engine is to
+implement relational algebra operators <em>literally</em>, i.e., each
+operator consumes and produces relations. That of course can be
+expensive, as intermediate relations are usually too large to fit in the
+CPU cache, so they’d be written to memory, only to be consumed by the
+next operator. So an improvement over that is the <em>iterator
+model</em>: each operator implements a <code>next()</code> method which
+returns a new row every time it’s called, and the operator itself calls
+<code>next()</code> on its children to get the next input row. This way,
+query execution proceeds in a streaming fashion without materializing
+intermediates. However, because the query is received at run time, an
+operator can’t know what children it has statically at compile time, so
+all these <code>next()</code> calls are dynamic dispatches which add
+significant overhead. Query compilation therefore eliminates this
+overhead by just-in-time compiling the query to turn the dynamic
+dispatches static; vectorization amortizes the dispatch overhead, by
+implementing <code>next_batch()</code> instead so each operator
+processes a batch of values per call.</p>
 <p><a
 href="https://vldb.org/cidrdb/2020/umbra-a-disk-based-system-with-in-memory-performance.html">Umbra:
 A Disk-Based System with In-Memory Performance</a><br />
 <a href="https://www.cidrdb.org/cidr2005/papers/P19.pdf">MonetDB/X100:
 Hyper-Pipelining Query Execution</a><br />
-<a href="https://doi.org/10.14778/3275366.3275370">Everything You Always
-Wanted to Know about Compiled and Vectorized Queries but Were Afraid to
-Ask</a><br />
 <a href="https://dl.acm.org/doi/10.1007/s00778-002-0074-9">Data Page
 Layouts for Relational Databases on Deep Memory Hierarchies</a><br />
 </p>
@@ -246,5 +273,15 @@ Introduction to Bε-Trees and Write-Optimization</a><br />
 <a href="https://dl.acm.org/doi/10.1145/2168836.2168853">A Critique of
 Snapshot Isolation</a><br />
 </p>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>There are systems that incorporate both compilation and
+vectorization, but the core of such a system usually still follows one
+paradigm.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
 </body>
 </html>
